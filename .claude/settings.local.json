@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod:*)",
+      "Bash(echo:*)",
+      "Bash(npm install:*)",
+      "Bash(curl:*)",
+      "Bash(bash)",
+      "Bash(export NVM_DIR=\"$HOME/.nvm\")",
+      "Bash([ -s \"$NVM_DIR/nvm.sh\" ])",
+      "Bash(. \"$NVM_DIR/nvm.sh\")",
+      "Bash(nvm install:*)",
+      "Bash(python3:*)",
+      "Bash(/home/victor/vaichat/backend/venv/bin/pip install:*)",
+      "Bash(../backend/venv/bin/python:*)",
+      "Bash(npx vite build:*)",
+      "Bash(python:*)",
+      "Bash(source:*)",
+      "Bash(export PATH=\"/home/victor/.nvm/versions/node/v24.13.0/bin:$PATH\")",
+      "Bash(export PATH=\"/home/victor/.nvm/versions/node/v24.13.0/bin:/usr/bin:$PATH\")",
+      "Bash(./node_modules/.bin/vite build:*)",
+      "Bash(npm run build:*)"
+    ]
+  }
+}

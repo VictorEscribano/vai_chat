@@ -1,0 +1,730 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-dark-900 text-gray-200 antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-dark-800;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-dark-500 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-dark-400;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-dark-800 border border-dark-600 rounded-xl p-4;
+  }
+  .card-header {
+    @apply text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2;
+  }
+  .btn-primary {
+    @apply bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-500 text-white font-medium py-2 px-4 rounded-lg transition-colors;
+  }
+  .input-field {
+    @apply bg-dark-700 border border-dark-500 rounded-lg p-3 text-gray-200 placeholder-dark-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 w-full resize-none;
+  }
+  .progress-bar {
+    @apply h-2 rounded-full bg-dark-700 overflow-hidden;
+  }
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+  .badge-ok { @apply bg-green-900/50 text-green-400; }
+  .badge-loading { @apply bg-yellow-900/50 text-yellow-400; }
+  .badge-error { @apply bg-red-900/50 text-red-400; }
+
+  /* Resizable panel dividers */
+  .panel-divider {
+    @apply w-1.5 shrink-0 cursor-col-resize transition-colors;
+    background-color: rgba(51, 65, 85, 0.5);
+  }
+  .panel-divider:hover {
+    @apply bg-indigo-600;
+  }
+  .panel-divider.active {
+    @apply bg-indigo-500;
+  }
+
+  /* RESPUESTA YA button */
+  .respuesta-ya-btn {
+    @apply font-bold text-sm py-1.5 px-4 rounded-lg transition-all;
+    @apply bg-amber-600 hover:bg-amber-500 text-white;
+    @apply shadow-lg shadow-amber-900/30;
+    animation: respuestaYaPulse 2s ease-in-out infinite;
+  }
+
+  /* Consensus display */
+  .consensus-display {
+    @apply bg-dark-800 rounded-xl p-5;
+    border: 2px solid rgba(99, 102, 241, 0.5);
+    background: linear-gradient(135deg, rgba(49, 46, 129, 0.15) 0%, rgba(88, 28, 135, 0.1) 100%);
+    animation: consensusFadeIn 0.6s ease-out;
+  }
+}
+
+/* Animations */
+@keyframes consensusFadeIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes respuestaYaPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(217, 119, 6, 0); }
+}
+
+/* Skyrim Banner */
+.skyrim-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 30%;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.skyrim-banner-inner {
+  max-width: 32rem;
+  width: 100%;
+  padding: 0 2rem;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(0, 0, 0, 0.9) 15%,
+    rgba(0, 0, 0, 0.9) 85%,
+    transparent
+  );
+}
+
+.skyrim-banner-line {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(218, 165, 32, 0.6) 15%,
+    rgba(218, 165, 32, 0.6) 85%,
+    transparent
+  );
+}
+
+.skyrim-banner-title {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #e8d5a3;
+  text-shadow: 0 0 15px rgba(232, 213, 163, 0.3);
+}
+
+.skyrim-banner-subtitle {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #a89060;
+}
+
+.skyrim-banner-reason {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: #8a7a5a;
+}
+
+.skyrim-banner-replacement {
+  font-size: 0.75rem;
+  color: #6a9a6a;
+}
+
+.skyrim-banner-enter {
+  animation: skyrimFadeIn 0.8s ease-out forwards;
+}
+
+.skyrim-banner-exit {
+  animation: skyrimFadeOut 0.5s ease-in forwards;
+}
+
+@keyframes skyrimFadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes skyrimFadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(10px); }
+}
+
+/* =====================================================
+   COUNCIL ROOM - Canvas-based isometric renderer
+   ===================================================== */
+
+.council-room {
+  position: relative;
+  width: 100%;
+  min-height: max(500px, calc(100vh - 400px));
+  border-radius: 8px;
+  overflow: hidden;
+  background: #080706;
+}
+
+.council-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.council-table-info {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.council-table-round {
+  font-family: 'Georgia', serif;
+  font-size: 0.65rem;
+  color: #e8d5a3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.council-table-convergence {
+  font-size: 0.6rem;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.convergence-high { color: #4ade80; }
+.convergence-mid { color: #facc15; }
+.convergence-low { color: #f87171; }
+
+/* Character - anchored at feet (bottom-center) */
+.council-character {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  animation: spawnIn 0.35s ease-out both;
+}
+
+.council-character:hover {
+  z-index: 200 !important;
+}
+
+.council-character-dead .character-sprite-area {
+  animation: deathShake 0.8s ease-out forwards;
+}
+
+/* Sprite area */
+.character-sprite-area {
+  position: relative;
+  width: 36px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pixel sprite base */
+.pixel-sprite {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  transform: scale(3);
+  image-rendering: pixelated;
+}
+
+/* Ghost filter */
+.council-ghost-sprite {
+  filter: brightness(2.5) saturate(0);
+  opacity: 0.35;
+}
+
+/* Floor shadow under character */
+.character-shadow {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 7px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: -1;
+}
+
+/* Character name */
+.character-label {
+  font-family: 'Georgia', serif;
+  font-size: 0.6rem;
+  color: #e8d5a3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.6);
+  margin-top: 0;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.character-label-ghost {
+  color: #7888aa;
+  font-style: italic;
+}
+
+/* Loading indicator */
+.character-loading-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #facc15;
+  animation: loadingPulse 1.5s ease-in-out infinite;
+}
+
+/* =====================================================
+   PIXEL ART SPRITES (box-shadow technique)
+   Each sprite is ~10x14 pixels drawn with box-shadow
+   ===================================================== */
+
+/* Mago - Purple wizard with hat */
+.pixel-mago {
+  box-shadow:
+    /* hat top */
+    4px -6px #5b21b6, 5px -6px #5b21b6,
+    3px -5px #5b21b6, 4px -5px #7c3aed, 5px -5px #7c3aed, 6px -5px #5b21b6,
+    3px -4px #5b21b6, 4px -4px #7c3aed, 5px -4px #7c3aed, 6px -4px #5b21b6,
+    /* head */
+    4px -3px #fbbf24, 5px -3px #fbbf24,
+    3px -2px #f5deb3, 4px -2px #f5deb3, 5px -2px #f5deb3, 6px -2px #f5deb3,
+    3px -1px #f5deb3, 4px -1px #333, 5px -1px #333, 6px -1px #f5deb3,
+    4px 0px #f5deb3, 5px 0px #c69c6d,
+    /* body */
+    3px 1px #7c3aed, 4px 1px #7c3aed, 5px 1px #7c3aed, 6px 1px #7c3aed,
+    2px 2px #7c3aed, 3px 2px #7c3aed, 4px 2px #8b5cf6, 5px 2px #8b5cf6, 6px 2px #7c3aed, 7px 2px #7c3aed,
+    2px 3px #5b21b6, 3px 3px #7c3aed, 4px 3px #8b5cf6, 5px 3px #8b5cf6, 6px 3px #7c3aed, 7px 3px #5b21b6,
+    3px 4px #7c3aed, 4px 4px #7c3aed, 5px 4px #7c3aed, 6px 4px #7c3aed,
+    3px 5px #5b21b6, 4px 5px #5b21b6, 5px 5px #5b21b6, 6px 5px #5b21b6,
+    /* legs */
+    4px 6px #4c1d95, 5px 6px #4c1d95,
+    3px 7px #3b0764, 4px 7px #3b0764, 5px 7px #3b0764, 6px 7px #3b0764;
+}
+
+/* Guerrero - Red warrior with helmet */
+.pixel-guerrero {
+  box-shadow:
+    /* helmet */
+    4px -5px #6b7280, 5px -5px #6b7280,
+    3px -4px #9ca3af, 4px -4px #6b7280, 5px -4px #6b7280, 6px -4px #9ca3af,
+    3px -3px #6b7280, 4px -3px #9ca3af, 5px -3px #9ca3af, 6px -3px #6b7280,
+    /* head */
+    3px -2px #f5deb3, 4px -2px #f5deb3, 5px -2px #f5deb3, 6px -2px #f5deb3,
+    3px -1px #f5deb3, 4px -1px #333, 5px -1px #333, 6px -1px #f5deb3,
+    4px 0px #f5deb3, 5px 0px #c69c6d,
+    /* body - red armor */
+    3px 1px #dc2626, 4px 1px #dc2626, 5px 1px #dc2626, 6px 1px #dc2626,
+    2px 2px #b91c1c, 3px 2px #dc2626, 4px 2px #ef4444, 5px 2px #ef4444, 6px 2px #dc2626, 7px 2px #b91c1c,
+    2px 3px #b91c1c, 3px 3px #dc2626, 4px 3px #ef4444, 5px 3px #ef4444, 6px 3px #dc2626, 7px 3px #b91c1c,
+    3px 4px #dc2626, 4px 4px #b91c1c, 5px 4px #b91c1c, 6px 4px #dc2626,
+    /* legs */
+    3px 5px #7f1d1d, 4px 5px #7f1d1d, 5px 5px #7f1d1d, 6px 5px #7f1d1d,
+    4px 6px #6b7280, 5px 6px #6b7280,
+    3px 7px #4b5563, 4px 7px #4b5563, 5px 7px #4b5563, 6px 7px #4b5563;
+}
+
+/* Sabio - Blue sage with long beard */
+.pixel-sabio {
+  box-shadow:
+    /* hood */
+    4px -5px #1e40af, 5px -5px #1e40af,
+    3px -4px #2563eb, 4px -4px #1e40af, 5px -4px #1e40af, 6px -4px #2563eb,
+    /* head */
+    3px -3px #f5deb3, 4px -3px #f5deb3, 5px -3px #f5deb3, 6px -3px #f5deb3,
+    3px -2px #f5deb3, 4px -2px #333, 5px -2px #333, 6px -2px #f5deb3,
+    4px -1px #f5deb3, 5px -1px #c69c6d,
+    /* beard */
+    3px 0px #d1d5db, 4px 0px #e5e7eb, 5px 0px #e5e7eb, 6px 0px #d1d5db,
+    4px 1px #e5e7eb, 5px 1px #d1d5db,
+    /* body */
+    3px 2px #2563eb, 4px 2px #2563eb, 5px 2px #2563eb, 6px 2px #2563eb,
+    2px 3px #1e40af, 3px 3px #2563eb, 4px 3px #3b82f6, 5px 3px #3b82f6, 6px 3px #2563eb, 7px 3px #1e40af,
+    3px 4px #2563eb, 4px 4px #3b82f6, 5px 4px #3b82f6, 6px 4px #2563eb,
+    3px 5px #1e40af, 4px 5px #1e40af, 5px 5px #1e40af, 6px 5px #1e40af,
+    /* legs */
+    4px 6px #1e3a8a, 5px 6px #1e3a8a,
+    3px 7px #1e3a8a, 4px 7px #1e3a8a, 5px 7px #1e3a8a, 6px 7px #1e3a8a;
+}
+
+/* Caballero - Gray knight with shield */
+.pixel-caballero {
+  box-shadow:
+    /* helmet with visor */
+    4px -5px #9ca3af, 5px -5px #9ca3af,
+    3px -4px #6b7280, 4px -4px #9ca3af, 5px -4px #9ca3af, 6px -4px #6b7280,
+    3px -3px #6b7280, 4px -3px #9ca3af, 5px -3px #9ca3af, 6px -3px #6b7280,
+    /* face through visor */
+    3px -2px #6b7280, 4px -2px #333, 5px -2px #333, 6px -2px #6b7280,
+    3px -1px #6b7280, 4px -1px #9ca3af, 5px -1px #9ca3af, 6px -1px #6b7280,
+    /* body - plate armor */
+    3px 0px #9ca3af, 4px 0px #9ca3af, 5px 0px #9ca3af, 6px 0px #9ca3af,
+    2px 1px #6b7280, 3px 1px #9ca3af, 4px 1px #d1d5db, 5px 1px #d1d5db, 6px 1px #9ca3af, 7px 1px #6b7280,
+    1px 2px #4b5563, 2px 2px #6b7280, 3px 2px #9ca3af, 4px 2px #d1d5db, 5px 2px #d1d5db, 6px 2px #9ca3af, 7px 2px #6b7280, 8px 2px #4b5563,
+    3px 3px #9ca3af, 4px 3px #6b7280, 5px 3px #6b7280, 6px 3px #9ca3af,
+    3px 4px #6b7280, 4px 4px #6b7280, 5px 4px #6b7280, 6px 4px #6b7280,
+    /* legs */
+    4px 5px #4b5563, 5px 5px #4b5563,
+    3px 6px #4b5563, 4px 6px #374151, 5px 6px #374151, 6px 6px #4b5563;
+}
+
+/* Picaro - Green rogue with hood */
+.pixel-picaro {
+  box-shadow:
+    /* hood */
+    4px -5px #15803d, 5px -5px #15803d,
+    3px -4px #16a34a, 4px -4px #15803d, 5px -4px #15803d, 6px -4px #16a34a,
+    2px -3px #16a34a, 3px -3px #15803d, 6px -3px #15803d, 7px -3px #16a34a,
+    /* head */
+    3px -2px #f5deb3, 4px -2px #f5deb3, 5px -2px #f5deb3, 6px -2px #f5deb3,
+    3px -1px #f5deb3, 4px -1px #333, 5px -1px #333, 6px -1px #f5deb3,
+    4px 0px #f5deb3, 5px 0px #c69c6d,
+    /* body */
+    3px 1px #166534, 4px 1px #16a34a, 5px 1px #16a34a, 6px 1px #166534,
+    3px 2px #166534, 4px 2px #15803d, 5px 2px #15803d, 6px 2px #166534,
+    2px 3px #713f12, 3px 3px #166534, 4px 3px #15803d, 5px 3px #15803d, 6px 3px #166534, 7px 3px #713f12,
+    3px 4px #166534, 4px 4px #166534, 5px 4px #166534, 6px 4px #166534,
+    /* legs */
+    4px 5px #14532d, 5px 5px #14532d,
+    3px 6px #422006, 4px 6px #422006, 5px 6px #422006, 6px 6px #422006;
+}
+
+/* Druida - Nature green with antlers */
+.pixel-druida {
+  box-shadow:
+    /* antlers */
+    2px -6px #92400e, 7px -6px #92400e,
+    2px -5px #92400e, 3px -5px #92400e, 6px -5px #92400e, 7px -5px #92400e,
+    /* head */
+    4px -4px #65a30d, 5px -4px #65a30d,
+    3px -3px #f5deb3, 4px -3px #f5deb3, 5px -3px #f5deb3, 6px -3px #f5deb3,
+    3px -2px #f5deb3, 4px -2px #333, 5px -2px #333, 6px -2px #f5deb3,
+    4px -1px #f5deb3, 5px -1px #c69c6d,
+    /* body */
+    3px 0px #65a30d, 4px 0px #65a30d, 5px 0px #65a30d, 6px 0px #65a30d,
+    2px 1px #4d7c0f, 3px 1px #65a30d, 4px 1px #84cc16, 5px 1px #84cc16, 6px 1px #65a30d, 7px 1px #4d7c0f,
+    3px 2px #65a30d, 4px 2px #84cc16, 5px 2px #84cc16, 6px 2px #65a30d,
+    3px 3px #4d7c0f, 4px 3px #65a30d, 5px 3px #65a30d, 6px 3px #4d7c0f,
+    /* legs */
+    4px 4px #3f6212, 5px 4px #3f6212,
+    3px 5px #422006, 4px 5px #422006, 5px 5px #422006, 6px 5px #422006;
+}
+
+/* Monje - Orange monk with bald head */
+.pixel-monje {
+  box-shadow:
+    /* bald head */
+    4px -4px #c69c6d, 5px -4px #c69c6d,
+    3px -3px #f5deb3, 4px -3px #f5deb3, 5px -3px #f5deb3, 6px -3px #f5deb3,
+    3px -2px #f5deb3, 4px -2px #333, 5px -2px #333, 6px -2px #f5deb3,
+    4px -1px #f5deb3, 5px -1px #c69c6d,
+    /* body - orange robes */
+    3px 0px #d97706, 4px 0px #d97706, 5px 0px #d97706, 6px 0px #d97706,
+    2px 1px #b45309, 3px 1px #d97706, 4px 1px #f59e0b, 5px 1px #f59e0b, 6px 1px #d97706, 7px 1px #b45309,
+    3px 2px #d97706, 4px 2px #f59e0b, 5px 2px #f59e0b, 6px 2px #d97706,
+    3px 3px #b45309, 4px 3px #d97706, 5px 3px #d97706, 6px 3px #b45309,
+    3px 4px #b45309, 4px 4px #b45309, 5px 4px #b45309, 6px 4px #b45309,
+    /* legs (sandals) */
+    4px 5px #92400e, 5px 5px #92400e,
+    3px 6px #78350f, 4px 6px #78350f, 5px 6px #78350f, 6px 6px #78350f;
+}
+
+/* Herrero - Brown blacksmith with apron */
+.pixel-herrero {
+  box-shadow:
+    /* head */
+    4px -4px #78350f, 5px -4px #78350f,
+    3px -3px #f5deb3, 4px -3px #f5deb3, 5px -3px #f5deb3, 6px -3px #f5deb3,
+    3px -2px #f5deb3, 4px -2px #333, 5px -2px #333, 6px -2px #f5deb3,
+    4px -1px #c69c6d, 5px -1px #c69c6d,
+    /* body - apron */
+    3px 0px #92400e, 4px 0px #92400e, 5px 0px #92400e, 6px 0px #92400e,
+    2px 1px #78350f, 3px 1px #92400e, 4px 1px #6b7280, 5px 1px #6b7280, 6px 1px #92400e, 7px 1px #78350f,
+    2px 2px #78350f, 3px 2px #92400e, 4px 2px #6b7280, 5px 2px #6b7280, 6px 2px #92400e, 7px 2px #78350f,
+    3px 3px #92400e, 4px 3px #78350f, 5px 3px #78350f, 6px 3px #92400e,
+    3px 4px #78350f, 4px 4px #78350f, 5px 4px #78350f, 6px 4px #78350f,
+    /* legs */
+    4px 5px #451a03, 5px 5px #451a03,
+    3px 6px #451a03, 4px 6px #451a03, 5px 6px #451a03, 6px 6px #451a03;
+}
+
+/* Bardo - Pink bard with lute */
+.pixel-bardo {
+  box-shadow:
+    /* feather hat */
+    5px -6px #f472b6, 6px -6px #f472b6,
+    4px -5px #db2777, 5px -5px #db2777,
+    3px -4px #db2777, 4px -4px #db2777, 5px -4px #db2777, 6px -4px #db2777,
+    /* head */
+    3px -3px #f5deb3, 4px -3px #f5deb3, 5px -3px #f5deb3, 6px -3px #f5deb3,
+    3px -2px #f5deb3, 4px -2px #333, 5px -2px #333, 6px -2px #f5deb3,
+    4px -1px #f5deb3, 5px -1px #c69c6d,
+    /* body */
+    3px 0px #db2777, 4px 0px #db2777, 5px 0px #db2777, 6px 0px #db2777,
+    2px 1px #be185d, 3px 1px #db2777, 4px 1px #ec4899, 5px 1px #ec4899, 6px 1px #db2777, 7px 1px #be185d,
+    3px 2px #db2777, 4px 2px #ec4899, 5px 2px #ec4899, 6px 2px #db2777,
+    3px 3px #be185d, 4px 3px #be185d, 5px 3px #be185d, 6px 3px #be185d,
+    /* legs */
+    4px 4px #9d174d, 5px 4px #9d174d,
+    3px 5px #831843, 4px 5px #831843, 5px 5px #831843, 6px 5px #831843;
+}
+
+/* Alquimista - Teal alchemist with goggles */
+.pixel-alquimista {
+  box-shadow:
+    /* goggles */
+    3px -5px #0891b2, 4px -5px #06b6d4, 5px -5px #06b6d4, 6px -5px #0891b2,
+    /* head */
+    4px -4px #f5deb3, 5px -4px #f5deb3,
+    3px -3px #f5deb3, 4px -3px #f5deb3, 5px -3px #f5deb3, 6px -3px #f5deb3,
+    3px -2px #f5deb3, 4px -2px #0e7490, 5px -2px #0e7490, 6px -2px #f5deb3,
+    4px -1px #f5deb3, 5px -1px #c69c6d,
+    /* body */
+    3px 0px #0891b2, 4px 0px #0891b2, 5px 0px #0891b2, 6px 0px #0891b2,
+    2px 1px #0e7490, 3px 1px #0891b2, 4px 1px #22d3ee, 5px 1px #22d3ee, 6px 1px #0891b2, 7px 1px #0e7490,
+    2px 2px #0e7490, 3px 2px #0891b2, 4px 2px #06b6d4, 5px 2px #06b6d4, 6px 2px #0891b2, 7px 2px #0e7490,
+    3px 3px #0891b2, 4px 3px #0e7490, 5px 3px #0e7490, 6px 3px #0891b2,
+    3px 4px #0e7490, 4px 4px #0e7490, 5px 4px #0e7490, 6px 4px #0e7490,
+    /* legs */
+    4px 5px #164e63, 5px 5px #164e63,
+    3px 6px #164e63, 4px 6px #164e63, 5px 6px #164e63, 6px 6px #164e63;
+}
+
+/* =====================================================
+   TOOLTIP - Parchment scroll style
+   ===================================================== */
+
+.council-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  z-index: 50;
+  pointer-events: none;
+  animation: tooltipFadeIn 0.2s ease-out;
+}
+
+.council-tooltip-below {
+  bottom: auto;
+  top: calc(100% + 12px);
+}
+
+.parchment {
+  background: linear-gradient(170deg, #f4e4c1 0%, #e8d5a3 50%, #dcc896 100%);
+  border: 2px solid #8a7a5a;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #3a2e1e;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  position: relative;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+/* Decorative curl */
+.parchment::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(138, 122, 90, 0.4), transparent);
+  border-radius: 0 0 50% 50%;
+}
+
+/* Arrow pointing to character */
+.parchment::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid #8a7a5a;
+}
+
+.council-tooltip-below .parchment::after {
+  bottom: auto;
+  top: -8px;
+  border-top: none;
+  border-bottom: 8px solid #8a7a5a;
+}
+
+/* Ghost tooltip variant */
+.council-tooltip-ghost .parchment {
+  background: linear-gradient(170deg, #d0d8e0 0%, #b8c4d0 50%, #a0b0c0 100%);
+  border-color: #607080;
+}
+
+.council-tooltip-ghost .parchment::after {
+  border-top-color: #607080;
+}
+
+.council-tooltip-ghost.council-tooltip-below .parchment::after {
+  border-top-color: transparent;
+  border-bottom-color: #607080;
+}
+
+.parchment-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(138, 122, 90, 0.3);
+}
+
+.parchment-avatar-label {
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
+.parchment-model-name {
+  font-size: 0.6rem;
+  color: #6b5c3e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parchment-current {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.parchment-empty {
+  color: #8a7a5a;
+}
+
+.parchment-death {
+  color: #8b0000;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.parchment-death-icon {
+  font-size: 0.8rem;
+}
+
+.parchment-details {
+  margin-top: 6px;
+}
+
+.parchment-details summary {
+  cursor: pointer;
+  font-size: 0.6rem;
+  color: #6b5c3e;
+  font-weight: 600;
+  user-select: none;
+}
+
+.parchment-details summary:hover {
+  color: #3a2e1e;
+}
+
+.parchment-round {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(138, 122, 90, 0.25);
+}
+
+.parchment-round strong {
+  font-size: 0.6rem;
+  color: #6b5c3e;
+}
+
+.parchment-round p {
+  margin: 2px 0 0;
+  font-size: 0.65rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* =====================================================
+   COUNCIL ANIMATIONS
+   ===================================================== */
+
+@keyframes idleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.council-idle {
+  animation: idleBob 2.5s ease-in-out infinite;
+}
+
+@keyframes ghostFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.35; }
+  50% { transform: translateY(-6px); opacity: 0.5; }
+}
+
+.council-ghost-float {
+  animation: ghostFloat 3s ease-in-out infinite;
+}
+
+@keyframes deathShake {
+  0% { filter: saturate(1); opacity: 1; }
+  15% { transform: translateX(-2px); }
+  30% { transform: translateX(2px); }
+  45% { transform: translateX(-1px); filter: saturate(0.3); }
+  60% { transform: translateX(1px); opacity: 0.5; }
+  100% { transform: translateX(0); filter: saturate(0); opacity: 0.35; }
+}
+
+@keyframes loadingPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.6); }
+  50% { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0); }
+}
+
+@keyframes spawnIn {
+  from { transform: translate(-50%, -100%) scale(0); opacity: 0; }
+  to { transform: translate(-50%, -100%) scale(1); opacity: 1; }
+}
+
+@keyframes tooltipFadeIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(4px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
