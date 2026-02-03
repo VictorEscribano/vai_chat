@@ -1,6 +1,7 @@
 # VAIChat -- Consenso Multi-IA Local
 
 Aplicacion web que ejecuta modelos LLM locales en paralelo y genera respuestas por consenso. Todos los datos se procesan localmente.
+<img width="2491" height="1319" alt="Screenshot from 2026-02-03 17-48-03" src="https://github.com/user-attachments/assets/e3088d86-b287-408e-b846-5cb7c61f608d" />
 
 ## Requisitos
 
